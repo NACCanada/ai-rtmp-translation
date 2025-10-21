@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI RTMP Translation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff3838;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .status {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+
+        .status h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .status-label {
+            color: #666;
+        }
+
+        .status-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .status-running {
+            color: #28a745;
+        }
+
+        .status-stopped {
+            color: #dc3545;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+            color: #004085;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .word-replacements {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #fff9e6;
+            border-left: 4px solid #ffa500;
+        }
+
+        .word-replacements h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .replacement-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .replacement-form input {
+            padding: 10px;
+        }
+
+        .replacement-form .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .replacement-form input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        .replacements-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 10px;
+            background: white;
+        }
+
+        .replacement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .replacement-text {
+            flex: 1;
+            font-size: 0.9em;
+        }
+
+        .replacement-arrow {
+            margin: 0 10px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .replacement-original {
+            font-weight: 600;
+            color: #dc3545;
+        }
+
+        .replacement-new {
+            font-weight: 600;
+            color: #28a745;
+        }
+
+        .case-badge {
+            font-size: 0.7em;
+            background: #667eea;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI RTMP Translation</h1>
+        <p class="subtitle">Real-time audio translation with AI-powered voices</p>
+
+        <div id="alertContainer"></div>
+
+        <div class="info-box">
+            <strong>RTMP Input:</strong> rtmp://localhost:1935/live/input
+            <br>
+            <strong>RTMP Output:</strong> rtmp://localhost:1935/live/output
+        </div>
+
+        <form id="settingsForm">
+            <div class="form-group">
+                <label for="sourceLanguage">Source Language:</label>
+                <select id="sourceLanguage" name="sourceLanguage">
+                    <option value="en" selected>English</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="targetLanguage">Target Language:</label>
+                <select id="targetLanguage" name="targetLanguage">
+                    <option value="fr" selected>French</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="voiceGender">Voice Gender:</label>
+                <select id="voiceGender" name="voiceGender">
+                    <option value="female" selected>Female</option>
+                    <option value="male">Male</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="initBtn" class="btn-secondary" onclick="initializePipeline()">
+                    Initialize
+                </button>
+                <button type="button" id="startBtn" class="btn-primary" onclick="startPipeline()" disabled>
+                    Start Translation
+                </button>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="updateBtn" class="btn-secondary" onclick="updateSettings()" disabled>
+                    Update Settings
+                </button>
+                <button type="button" id="stopBtn" class="btn-danger" onclick="stopPipeline()" disabled>
+                    Stop
+                </button>
+            </div>
+        </form>
+
+        <!-- Word Replacements Section -->
+        <div class="word-replacements" id="wordReplacementsSection" style="display: none;">
+            <h3>Word Replacements</h3>
+            <p style="font-size: 0.85em; color: #666; margin-bottom: 15px;">
+                Correct transcription errors after Whisper AI, before translation. Useful for liturgical terms or proper names.
+            </p>
+
+            <div class="replacement-form">
+                <input type="text" id="originalWord" placeholder="Original word/phrase" />
+                <input type="text" id="replacementWord" placeholder="Replacement" />
+                <div class="checkbox-group">
+                    <input type="checkbox" id="caseSensitive" />
+                    <label for="caseSensitive" style="margin: 0; font-weight: normal;">Case sensitive</label>
+                </div>
+                <button type="button" class="btn-primary btn-small" onclick="addReplacement()">Add</button>
+            </div>
+
+            <div class="replacements-list" id="replacementsList">
+                <div class="empty-state">No word replacements configured</div>
+            </div>
+
+            <div class="button-group" style="margin-top: 15px;">
+                <button type="button" class="btn-secondary btn-small" onclick="clearAllReplacements()">
+                    Clear All
+                </button>
+                <button type="button" class="btn-secondary btn-small" onclick="loadDefaultReplacements()">
+                    Load Defaults
+                </button>
+            </div>
+
+            <div class="button-group" style="margin-top: 10px;">
+                <button type="button" class="btn-primary btn-small" onclick="downloadCSV()">
+                    Download CSV
+                </button>
+                <label class="btn-primary btn-small" style="margin: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                    Upload CSV
+                    <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="uploadCSV()" />
+                </label>
+            </div>
+        </div>
+
+        <div class="status" id="statusContainer" style="display: none;">
+            <h3>Status</h3>
+            <div class="status-item">
+                <span class="status-label">Pipeline:</span>
+                <span class="status-value" id="statusRunning">Stopped</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Source Language:</span>
+                <span class="status-value" id="statusSourceLang">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Target Language:</span>
+                <span class="status-value" id="statusTargetLang">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Voice:</span>
+                <span class="status-value" id="statusVoice">-</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let initialized = false;
+
+        // Load available languages
+        async function loadLanguages() {
+            try {
+                const response = await fetch('/api/languages');
+                const data = await response.json();
+
+                if (data.success) {
+                    const targetSelect = document.getElementById('targetLanguage');
+                    targetSelect.innerHTML = '';
+
+                    for (const [code, name] of Object.entries(data.languages)) {
+                        const option = document.createElement('option');
+                        option.value = code;
+                        option.textContent = name;
+                        if (code === 'fr') option.selected = true;
+                        targetSelect.appendChild(option);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading languages:', error);
+            }
+        }
+
+        async function initializePipeline() {
+            showAlert('Initializing pipeline... This may take a moment while models load.', 'info');
+            document.getElementById('initBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/initialize', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    initialized = true;
+                    showAlert('Pipeline initialized successfully!', 'success');
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('updateBtn').disabled = false;
+                    document.getElementById('wordReplacementsSection').style.display = 'block';
+                    loadReplacements();
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                    document.getElementById('initBtn').disabled = false;
+                }
+            } catch (error) {
+                showAlert('Error initializing pipeline: ' + error.message, 'error');
+                document.getElementById('initBtn').disabled = false;
+            }
+        }
+
+        async function startPipeline() {
+            const settings = {
+                source_language: document.getElementById('sourceLanguage').value,
+                target_language: document.getElementById('targetLanguage').value,
+                voice_gender: document.getElementById('voiceGender').value
+            };
+
+            document.getElementById('startBtn').disabled = true;
+            showAlert('Starting translation pipeline...', 'info');
+
+            try {
+                const response = await fetch('/api/start', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(settings)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Pipeline started! Begin streaming to RTMP input.', 'success');
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('startBtn').disabled = true;
+                    updateStatusDisplay(data.status);
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                    document.getElementById('startBtn').disabled = false;
+                }
+            } catch (error) {
+                showAlert('Error starting pipeline: ' + error.message, 'error');
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        async function stopPipeline() {
+            document.getElementById('stopBtn').disabled = true;
+            showAlert('Stopping pipeline...', 'info');
+
+            try {
+                const response = await fetch('/api/stop', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Pipeline stopped.', 'success');
+                    document.getElementById('startBtn').disabled = false;
+                    document.getElementById('stopBtn').disabled = true;
+                    updateStatusDisplay({is_running: false});
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error stopping pipeline: ' + error.message, 'error');
+            }
+        }
+
+        async function updateSettings() {
+            const settings = {
+                source_language: document.getElementById('sourceLanguage').value,
+                target_language: document.getElementById('targetLanguage').value,
+                voice_gender: document.getElementById('voiceGender').value
+            };
+
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(settings)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Settings updated successfully!', 'success');
+                    updateStatusDisplay(data.status);
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error updating settings: ' + error.message, 'error');
+            }
+        }
+
+        function updateStatusDisplay(status) {
+            document.getElementById('statusContainer').style.display = 'block';
+
+            const statusRunning = document.getElementById('statusRunning');
+            statusRunning.textContent = status.is_running ? 'Running' : 'Stopped';
+            statusRunning.className = 'status-value ' + (status.is_running ? 'status-running' : 'status-stopped');
+
+            document.getElementById('statusSourceLang').textContent = status.source_language || '-';
+            document.getElementById('statusTargetLang').textContent = status.target_language || '-';
+            document.getElementById('statusVoice').textContent = status.voice_gender || '-';
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    alert.remove();
+                }, 5000);
+            }
+        }
+
+        // Word Replacement Functions
+        async function loadReplacements() {
+            try {
+                const response = await fetch('/api/replacements');
+                const data = await response.json();
+
+                if (data.success) {
+                    displayReplacements(data.replacements);
+                }
+            } catch (error) {
+                console.error('Error loading replacements:', error);
+            }
+        }
+
+        function displayReplacements(replacements) {
+            const container = document.getElementById('replacementsList');
+
+            if (replacements.length === 0) {
+                container.innerHTML = '<div class="empty-state">No word replacements configured</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+
+            replacements.forEach(rep => {
+                const item = document.createElement('div');
+                item.className = 'replacement-item';
+
+                item.innerHTML = `
+                    <div class="replacement-text">
+                        <span class="replacement-original">${escapeHtml(rep.original)}</span>
+                        <span class="replacement-arrow">→</span>
+                        <span class="replacement-new">${escapeHtml(rep.replacement)}</span>
+                        ${rep.case_sensitive ? '<span class="case-badge">Case</span>' : ''}
+                    </div>
+                    <button class="btn-delete" onclick="deleteReplacement('${escapeHtml(rep.original)}')">Delete</button>
+                `;
+
+                container.appendChild(item);
+            });
+        }
+
+        async function addReplacement() {
+            const original = document.getElementById('originalWord').value.trim();
+            const replacement = document.getElementById('replacementWord').value.trim();
+            const caseSensitive = document.getElementById('caseSensitive').checked;
+
+            if (!original || !replacement) {
+                showAlert('Please enter both original and replacement text', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/replacements', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        original: original,
+                        replacement: replacement,
+                        case_sensitive: caseSensitive
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Replacement added successfully', 'success');
+                    document.getElementById('originalWord').value = '';
+                    document.getElementById('replacementWord').value = '';
+                    document.getElementById('caseSensitive').checked = false;
+                    displayReplacements(data.replacements);
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error adding replacement: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteReplacement(original) {
+            try {
+                const response = await fetch(`/api/replacements/${encodeURIComponent(original)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Replacement deleted', 'success');
+                    displayReplacements(data.replacements);
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error deleting replacement: ' + error.message, 'error');
+            }
+        }
+
+        async function clearAllReplacements() {
+            if (!confirm('Are you sure you want to clear all word replacements?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/replacements/clear', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('All replacements cleared', 'success');
+                    loadReplacements();
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error clearing replacements: ' + error.message, 'error');
+            }
+        }
+
+        async function loadDefaultReplacements() {
+            const defaults = [
+                {'original': 'eucharist', 'replacement': 'Eucharist', 'case_sensitive': false},
+                {'original': 'mass', 'replacement': 'Mass', 'case_sensitive': false},
+                {'original': 'holy spirit', 'replacement': 'Holy Spirit', 'case_sensitive': false},
+                {'original': 'our father', 'replacement': 'Our Father', 'case_sensitive': false},
+                {'original': 'hail mary', 'replacement': 'Hail Mary', 'case_sensitive': false},
+                {'original': 'glory be', 'replacement': 'Glory Be', 'case_sensitive': false},
+                {'original': 'jesus christ', 'replacement': 'Jesus Christ', 'case_sensitive': false},
+                {'original': 'virgin mary', 'replacement': 'Virgin Mary', 'case_sensitive': false}
+            ];
+
+            try {
+                const response = await fetch('/api/replacements/import', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({replacements: defaults})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Default liturgical replacements loaded', 'success');
+                    displayReplacements(data.replacements);
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error loading defaults: ' + error.message, 'error');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // CSV Export/Import Functions
+        async function downloadCSV() {
+            try {
+                const response = await fetch('/api/replacements/export/csv');
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'word_replacements.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showAlert('CSV downloaded successfully', 'success');
+                } else {
+                    showAlert('Error downloading CSV', 'error');
+                }
+            } catch (error) {
+                showAlert('Error downloading CSV: ' + error.message, 'error');
+            }
+        }
+
+        async function uploadCSV() {
+            const fileInput = document.getElementById('csvFileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            if (!file.name.endsWith('.csv')) {
+                showAlert('Please upload a CSV file', 'error');
+                fileInput.value = '';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/replacements/import/csv', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    displayReplacements(data.replacements);
+                } else {
+                    showAlert('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error uploading CSV: ' + error.message, 'error');
+            } finally {
+                // Clear the file input
+                fileInput.value = '';
+            }
+        }
+
+        // Load languages on page load
+        loadLanguages();
+    </script>
+</body>
+</html>

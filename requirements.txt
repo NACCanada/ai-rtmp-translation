@@ -1,0 +1,27 @@
+# Core dependencies
+flask==3.0.0
+flask-cors==4.0.0
+python-dotenv==1.0.0
+
+# Audio processing
+ffmpeg-python==0.2.0
+pydub==0.25.1
+numpy==1.26.3
+scipy==1.11.4
+soundfile==0.12.1
+
+# Whisper AI for transcription (using faster-whisper for better performance)
+faster-whisper==1.0.0
+
+# Translation
+deep-translator==1.11.4
+
+# Text-to-Speech (Piper) - install manually or use alternative
+# piper-tts will be installed separately via binary
+
+# RTMP streaming - PyAV has build issues, using alternative
+# av==11.0.0
+
+# Utilities
+requests==2.31.0
+tqdm==4.66.1

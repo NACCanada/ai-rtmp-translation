@@ -1,0 +1,22 @@
+# MediaMTX Configuration for AI RTMP Translation
+
+# RTMP Server settings
+rtmpAddress: :1935
+rtmpEncryption: "no"
+rtmpServerKey: server.key
+rtmpServerCert: server.crt
+
+# HLS settings
+hlsAddress: :8888
+hlsEncryption: no
+hlsAllowOrigin: '*'
+
+# Path settings - accept any path
+paths:
+  # Input stream from OBS
+  live/input:
+    source: publisher
+
+  # Output stream with translated audio
+  live/output:
+    source: publisher
